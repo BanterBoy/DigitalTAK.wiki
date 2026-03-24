@@ -2,11 +2,12 @@
 
 CivTAK / TAK Server 5.7-RELEASE8 automation for Rocky Linux 9 on Hyper-V Gen 2.
 
-This wiki covers the three main ways to work with the repository:
+This wiki covers the four main ways to work with the repository:
 
-1. **Deploy-TAKServer.ps1** — end-to-end Hyper-V deployment from bare metal to running TAK Server.
-2. **TAKInstall** module — SSH-driven provisioning on an existing Rocky Linux 9 host.
-3. **TAKServerPS** module — REST API wrapper for managing a running TAK Server.
+1. **TAKDeploy** module — Hyper-V VM creation and interactive end-to-end deployment.
+2. **Deploy-TAKServer.ps1** — standalone deployment entry point script.
+3. **TAKInstall** module — SSH-driven provisioning on an existing Rocky Linux 9 host.
+4. **TAKServerPS** module — REST API wrapper for managing a running TAK Server.
 
 ---
 
@@ -16,6 +17,7 @@ This wiki covers the three main ways to work with the repository:
 |------|-------------|
 | [[Getting Started]] | Clone the repo, configure Windows 11 and Hyper-V, install prerequisites, and use agent orchestration. |
 | [[Deploy TAKServer]] | End-to-end Hyper-V deployment script — phases, checkpoints, parameters. |
+| [[TAKDeploy Module]] | Hyper-V deployment module — VM creation, OS install wait, interactive orchestrator (3 cmdlets). |
 | [[TAKInstall Module]] | SSH provisioning module — install, certificates, Openfire, Let's Encrypt. |
 | [[TAKServerPS Module]] | REST API module — sessions, users, missions, feeds, certificates, security. |
 | [[Shell Scripts]] | Bash script reference — execution order, prerequisites, per-script details. |
@@ -29,7 +31,9 @@ This wiki covers the three main ways to work with the repository:
 
 | Task | Entry Point |
 |------|-------------|
-| Build a new TAK Server VM on Hyper-V | `Deploy-TAKServer.ps1` |
+| Build a new TAK Server VM on Hyper-V (interactive) | `Start-TAKDeployment` from TAKDeploy |
+| Create a Hyper-V VM only (no TAK provisioning) | `New-TAKVirtualMachine` from TAKDeploy |
+| Build a new TAK Server VM on Hyper-V (scripted) | `Deploy-TAKServer.ps1` |
 | Install TAK Server on an existing Rocky Linux 9 host | `Install-TAKServer` from TAKInstall |
 | Create CA and service certificates over SSH | `New-TAKServerCertificate` from TAKInstall |
 | Promote the admin certificate over SSH | `Set-TAKAdminCertificate` from TAKInstall |
@@ -43,7 +47,7 @@ This wiki covers the three main ways to work with the repository:
 
 ### 1. Deployment
 
-Start with [[Deploy TAKServer]] for a full Hyper-V build, or [[TAKInstall Module]] if the host already exists.
+Start with [[TAKDeploy Module]] for an interactive Hyper-V build, [[Deploy TAKServer]] for a scripted build, or [[TAKInstall Module]] if the host already exists.
 
 ### 2. Post-Install Configuration
 
@@ -65,6 +69,7 @@ DigitalTAK/
 ├── TXTScripts/                 ← Byte-identical .txt mirrors of every .sh file
 ├── TAKServerPS/                ← PowerShell module — REST API (44 cmdlets)
 ├── TAKInstall/                 ← PowerShell module — SSH provisioning (6 cmdlets)
+├── TAKDeploy/                  ← PowerShell module — Hyper-V deployment (3 cmdlets)
 ├── Documentation/              ← TAK Server 5.7 & Federation Hub PDFs
 ├── reports/                    ← Deployment and test reports
 └── Deploy-TAKServer.ps1        ← End-to-end Hyper-V deployment script

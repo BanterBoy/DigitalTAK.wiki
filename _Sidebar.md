@@ -7,6 +7,7 @@
 - [[Deploy TAKServer]]
 
 **PowerShell Modules**
+- [[TAKDeploy Module]]
 - [[TAKInstall Module]]
 - [[TAKServerPS Module]]
 
