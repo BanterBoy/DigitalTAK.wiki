@@ -14,6 +14,7 @@ This wiki covers the three main ways to work with the repository:
 
 | Page | Description |
 |------|-------------|
+| [[Getting Started]] | Clone the repo, configure Windows 11 and Hyper-V, install prerequisites, and use agent orchestration. |
 | [[Deploy TAKServer]] | End-to-end Hyper-V deployment script — phases, checkpoints, parameters. |
 | [[TAKInstall Module]] | SSH provisioning module — install, certificates, Openfire, Let's Encrypt. |
 | [[TAKServerPS Module]] | REST API module — sessions, users, missions, feeds, certificates, security. |

@@ -1,6 +1,7 @@
 ### DigitalTAK
 
 - [[Home]]
+- [[Getting Started]]
 
 **Deployment**
 - [[Deploy TAKServer]]
