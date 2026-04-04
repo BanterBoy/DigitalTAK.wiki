@@ -7,14 +7,13 @@
 ## What It Orchestrates
 
 1. Creates or resumes a Hyper-V Gen 2 VM.
-2. Builds unattended Rocky Linux installation media artifacts.
+2. Builds unattended Rocky Linux installation media.
 3. Waits for SSH access after install or snapshot restore.
 4. Uses TAKInstall to install TAK Server 5.7.
 5. Creates certificates and promotes the admin certificate.
-6. Runs post-install validation.
-7. Downloads certificate artifacts to the Windows host.
-8. Imports admin and trust certificates into the current Windows user store.
-9. Writes `reports/DEPLOYMENT-REPORT.md`.
+6. Runs 22 post-install validation tests.
+7. Downloads certificate artifacts (`admin.p12`, `user.p12`, `truststore-intermediate-ca.p12`) to `certs/` on the Windows host.
+8. Writes a timestamped report to `reports/DEPLOYMENT-REPORT-<timestamp>.md`.
 
 ---
 
@@ -35,14 +34,17 @@ Use [[TAKInstall Module]] directly when the Rocky host already exists and only S
 ### VM and Platform Settings
 
 - VM name, Hyper-V switch, Rocky Linux ISO path
-- VHDX path and size, memory, processor count
-- Guest hostname and timezone
+- `VMBasePath` — base directory for VM storage. The script creates `<VMBasePath>\<VMName>\` automatically and stores both the VHDX and the OEMDRV staging disk there. Default: `C:\Hyper-V\VMs`
+- `VHDPath` — optional explicit VHDX path; if omitted, derived as `<VMBasePath>\<VMName>\<VMName>.vhdx`
+- VHDX size, memory, processor count, guest hostname, and timezone
 
 ### Credentials
 
 - Linux admin credential (created by kickstart)
 - Root password
-- TAK keystore password
+- `KeystorePassword` — single mandatory password applied to all certificate material: Java keystores, `CAPASS` in `cert-metadata.sh`, every `.p12` export, and `CoreConfig.xml`. There is no default.
+
+> The `.p12` files downloaded to `certs/` are protected with `KeystorePassword`. Import them manually into your browser or ATAK client using this password when prompted.
 
 ### Certificate Metadata
 
@@ -63,7 +65,7 @@ Set-Location 'C:\GitRepos\DigitalTAK'
 
 $cred   = Get-Credential -UserName 'atak'
 $rootPw = Read-Host -AsSecureString -Prompt 'Root password'
-$ksPw   = Read-Host -AsSecureString -Prompt 'TAK keystore password'
+$ksPw   = Read-Host -AsSecureString -Prompt 'TAK keystore / certificate password'
 
 .\Deploy-TAKServer.ps1 `
     -Credential $cred `
@@ -79,9 +81,9 @@ No interactive prompts — stable, rerunnable:
 ```powershell
 .\Deploy-TAKServer.ps1 `
     -VMName 'TAK-Prod-01' `
+    -VMBasePath 'D:\Hyper-V\VMs' `
     -SwitchName 'External LAN' `
     -RockyIsoPath 'D:\ISO\Rocky-9.7-x86_64-dvd.iso' `
-    -VHDPath 'D:\VMs\TAK-Prod-01\TAK-Prod-01.vhdx' `
     -VHDSizeBytes 120GB `
     -MemoryBytes 16GB `
     -ProcessorCount 8 `
@@ -120,9 +122,10 @@ Use `-DisableSnapshotResume` to force a clean rebuild from scratch.
 On success:
 
 - A deployed TAK Server VM accessible on your Hyper-V network.
-- Certificate artifacts downloaded under `certs/`.
-- Admin and trust certificates imported into the Windows user certificate store.
-- A deployment report at `reports/DEPLOYMENT-REPORT.md`.
+- Certificate artifacts downloaded to `certs/` on the Windows host, protected with `KeystorePassword`.
+- A timestamped deployment report at `reports/DEPLOYMENT-REPORT-<yyyyMMddHHmmss>.md`.
+
+> The `.p12` files are **not** automatically imported into the Windows certificate store. Import them manually using `KeystorePassword` when your browser or tool prompts for the import passphrase.
 
 ---
 
